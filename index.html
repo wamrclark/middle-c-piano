@@ -351,6 +351,10 @@ button{cursor:pointer;background:none;border:none;padding:0}
   display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;
 }
 .scrim[hidden]{display:none}
+body.nokeys .kbd{display:none}
+.how-step{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.how-step b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--brass-wash);border:1px solid var(--brass);display:grid;place-items:center;font-size:13px}
+.how-step span{color:var(--ink-2);line-height:1.5}
 .sheet{
   background:var(--surface);border:1px solid var(--rule);border-radius:14px;
   box-shadow:var(--shadow-lift);max-width:520px;width:100%;
@@ -552,6 +556,9 @@ button,.wk,.bk,.kbd,.hud,.rail-tabs,.lesson-item{-webkit-user-select:none;user-s
     <button class="icon-btn labeled" id="noteNamesBtn" aria-label="Toggle note-name labels" aria-pressed="true" title="Show the letter name on every note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="17" r="3.2"/><circle cx="17" cy="15" r="3.2"/><path d="M11.2 17V5.8L20.2 4v11.5"/></svg>
     <span>Note names</span></button>
+    <button class="icon-btn labeled" id="keysBtn" aria-label="Show or hide the piano keys at the bottom" aria-pressed="true" title="Hide the on-screen keys so you read the notes instead of following lit keys">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v9M12 5v9M16 5v9"/></svg>
+    <span>Piano keys</span></button>
     <button class="icon-btn" id="themeBtn" aria-label="Toggle light and dark">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
@@ -580,6 +587,7 @@ button,.wk,.bk,.kbd,.hud,.rail-tabs,.lesson-item{-webkit-user-select:none;user-s
             <button data-mode="learn" aria-pressed="true">Learn</button>
             <button data-mode="play" aria-pressed="false">Play along</button>
           </div>
+          <button class="ctl" id="howBtn" hidden>How to read this</button>
           <button class="ctl" id="listenBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V9a9 9 0 0 1 18 0v9"/><path d="M21 15a3 3 0 0 1-3 3h-1v-6h1a3 3 0 0 1 3 3zM3 15a3 3 0 0 0 3 3h1v-6H6a3 3 0 0 0-3 3z"/></svg>
             Hear it
@@ -683,6 +691,14 @@ button,.wk,.bk,.kbd,.hud,.rail-tabs,.lesson-item{-webkit-user-select:none;user-s
     </div>
     <h4 class="teach-h">Saved recordings</h4>
     <div id="teachList"><p class="small">None yet.</p></div>
+  </div>
+</div>
+
+<div class="scrim" id="howScrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <h3 id="howTitle">How to read this</h3>
+    <div id="howBody"></div>
+    <div class="row"><button class="ctl primary" id="howClose">Got it, let me try</button></div>
   </div>
 </div>
 
@@ -1130,19 +1146,19 @@ const TECHNIQUE = [
 
 /* ---------- READING DRILLS ---------- */
 const READING = [
-  { id:'r-treble-5', title:'Treble clef · C to G', level:1, clef:'treble', lo:60, hi:67,
+  { id:'r-treble-5', how:["The staff is five lines. Every note sits ON a line or in a SPACE between lines. The curly treble clef at the left means higher notes, usually your right hand.", "Letters run A B C D E F G, then start over. Going up one line or space moves to the next letter.", "Middle C hangs just below the staff on its own short line. Your right thumb goes there. Then: D under the bottom line, E ON the bottom line, F in the first space, G on the second line."], title:'Treble clef · C to G', level:1, clef:'treble', lo:60, hi:67,
     note:'The five notes sitting on and just above middle C. Name it, then play it.' },
-  { id:'r-treble-staff', title:'Treble clef · the five lines', level:2, clef:'treble', lo:64, hi:77, lines:true,
+  { id:'r-treble-staff', how:["The five lines, bottom to top, are E G B D F. Remember: Every Good Boy Does Fine.", "The clef's curl wraps around the second line. That is G, which is why it is called the G clef.", "Count the line first (1 is the bottom), then say the word: line 1 Every, 2 Good, 3 Boy, 4 Does, 5 Fine."], title:'Treble clef · the five lines', level:2, clef:'treble', lo:64, hi:77, lines:true,
     note:'E–G–B–D–F, bottom to top. Only notes that sit on a line.' },
-  { id:'r-treble-full', title:'Treble clef · full staff', level:2, clef:'treble', lo:60, hi:81,
+  { id:'r-treble-full', how:["Now the spaces too. Bottom to top the four spaces spell F A C E, like the word FACE.", "Lines and spaces alternate, so each step up the staff is the next letter in the alphabet.", "Landmarks help: middle C below the staff, G on the second line, and the top line is F. Find the nearest landmark and count from it."], title:'Treble clef · full staff', level:2, clef:'treble', lo:60, hi:81,
     note:'Lines and spaces together, middle C up to A above the staff.' },
-  { id:'r-bass-5', title:'Bass clef · C to G', level:2, clef:'bass', lo:48, hi:55,
+  { id:'r-bass-5', how:["The bass clef is for lower notes, usually your left hand. The two dots of the clef sit around the 4th line. That line is F.", "Lines bottom to top: G B D F A. Remember: Good Boys Do Fine Always.", "Spaces bottom to top: A C E G. Remember: All Cows Eat Grass. In this drill: C is the 2nd space, D the middle line, E the 3rd space, F the 4th line (between the dots), G the 4th space."], title:'Bass clef · C to G', level:2, clef:'bass', lo:48, hi:55,
     note:'The left hand\'s home territory, an octave below middle C.' },
-  { id:'r-bass-full', title:'Bass clef · full staff', level:3, clef:'bass', lo:41, hi:62,
+  { id:'r-bass-full', how:["Same idea as the treble staff, but every note is two letters different. The top space is G, the top line is A, and middle C sits on a short line just above the staff.", "The bass F line (4th line, between the dots) is your landmark. Count up or down from it.", "Lines: Good Boys Do Fine Always. Spaces: All Cows Eat Grass."], title:'Bass clef · full staff', level:3, clef:'bass', lo:41, hi:62,
     note:'The whole bass staff, F below the staff up to middle C and beyond.' },
-  { id:'r-grand', title:'Grand staff · both clefs', level:3, clef:'grand', lo:48, hi:79,
+  { id:'r-grand', how:["Two staves joined by a brace make the grand staff: treble on top, bass below. Right hand reads the top, left hand reads the bottom.", "Always read the clef first. The same line or space is a different note on each staff.", "Middle C sits between them. It is one short line below the treble staff, or one short line above the bass staff. Same key, same note."], title:'Grand staff · both clefs', level:3, clef:'grand', lo:48, hi:79,
     note:'Notes appear on either staff. Read the clef before you read the note.' },
-  { id:'r-ledger', title:'Ledger lines', level:3, clef:'treble', lo:55, hi:88, ledger:true,
+  { id:'r-ledger', how:["Notes above or below the staff sit on short extra lines called ledger lines.", "Do not count the extra lines from scratch. Start at the nearest staff line you know and step one letter per line or space.", "Landmarks: middle C is the first ledger line below the treble staff. A above the treble staff is the first ledger line above it."], title:'Ledger lines', level:3, clef:'treble', lo:55, hi:88, ledger:true,
     note:'Notes living above and below the staff on their own little lines.' }
 ];
 
@@ -1178,6 +1194,29 @@ function noteName(midi, keySig){
   if(midi==null) return '–';
   const s = spell(midi, keySig||'C');
   return s.name + s.oct;
+}
+/* Teaching: say where a note sits on the staff, with the memory trick */
+function explainNote(target, staff, played){
+  const LET={0:'C',2:'D',4:'E',5:'F',7:'G',9:'A',11:'B'}, IDX={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
+  const clef = staff==='grand' ? (target>=60?'treble':'bass') : staff;
+  const L=LET[target%12];
+  if(!L) return 'Look at the note again.';
+  const di=Math.floor(target/12-1)*7+IDX[L], bottom = clef==='bass'?18:30, s=di-bottom;
+  const ord=['','1st','2nd','3rd','4th','5th'];
+  let where;
+  if(s>=0&&s<=8){
+    where = s%2===0 ? `on the ${ord[s/2+1]} line from the bottom` : `in the ${ord[(s+1)/2]} space from the bottom`;
+  } else if(s<0){
+    where = s===-1 ? 'in the space just under the staff' : s%2===0 ? `on ledger line ${(-s)/2} below the staff` : `in the space under ledger line ${(-s-1)/2}`;
+  } else {
+    where = s===9 ? 'in the space just above the staff' : s%2===0 ? `on ledger line ${(s-8)/2} above the staff` : `in the space above ledger line ${(s-9)/2}`;
+  }
+  let tip='';
+  if(target===60) tip=' Middle C: the short line between the two staves.';
+  else if(s>=0&&s<=8) tip = clef==='treble'
+    ? (s%2===0 ? ' Lines: Every Good Boy Does Fine.' : ' Spaces spell FACE.')
+    : (s%2===0 ? ' Lines: Good Boys Do Fine Always.' : ' Spaces: All Cows Eat Grass.');
+  return `That note is ${L}, ${where} on the ${clef} staff.${tip}`+(played!=null?` You played ${noteName(played)}.`:'');
 }
 function midiToFreq(m){ return 440*Math.pow(2,(m-69)/12); }
 function freqToMidiFloat(f){ return 69 + 12*Math.log2(f/440); }
@@ -2435,6 +2474,7 @@ function compile(raw, kind){
     const s=streamFrom(rh,0); L.rhNotes=s.notes; L.totalBeats=s.end; L.staff='treble';
   }
   else if(kind==='reading'){
+    L.how = raw.how;
     const gen = genReading(raw);
     L.ts=[4,4]; L.bpm=raw.bpm||60; L.keySig='C';
     if(raw.clef==='grand'){
@@ -2642,6 +2682,7 @@ const Session = {
       }
       this.misses++; this.streak=0;
       UI.flashWrong(m);
+      if(UI.currentKind==='reading' && ev.notes.length===1) UI.msg(explainNote(ev.notes[0], this.L.staff, m));
     }
     UI.updateHud();
   },
@@ -3023,6 +3064,14 @@ const UI = {
         this.tab = b.dataset.tab; this.buildRail();
       };
     });
+    // piano keys toggle
+    let keysOn=true; try{ keysOn = localStorage.getItem('middlec-keys')!=='0'; }catch(e){}
+    const applyKeys=()=>{ document.body.classList.toggle('nokeys', !keysOn); this.$('keysBtn').setAttribute('aria-pressed', String(keysOn)); };
+    applyKeys();
+    this.$('keysBtn').onclick=()=>{ keysOn=!keysOn; applyKeys(); try{ localStorage.setItem('middlec-keys', keysOn?'1':'0'); }catch(e){} };
+    // how to read
+    this.$('howBtn').onclick=()=>this.showHow();
+    this.$('howClose').onclick=()=>{ this.$('howScrim').hidden=true; };
     // rail (mobile)
     this.$('railToggle').onclick = ()=>{ this.$('rail').classList.add('open'); this.$('railScrim').hidden=false; };
     this.$('railScrim').onclick = ()=>this.closeRail();
@@ -3446,6 +3495,9 @@ const UI = {
     this.ensureHandSeg();
     this.markAll();
     this.msg(L.note || 'Press Start when you\'re ready.');
+    this.$('howBtn').hidden = !L.how;
+    if(L.how){ let seen={}; try{ seen=JSON.parse(localStorage.getItem('middlec-how')||'{}'); }catch(e){}
+      if(!seen[L.id]){ seen[L.id]=1; try{ localStorage.setItem('middlec-how',JSON.stringify(seen)); }catch(e){} this.showHow(); } }
     this.$('scoreScroll').scrollLeft=0;
   },
 
@@ -3535,6 +3587,12 @@ const UI = {
       : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Start';
   },
   msg(t){ this.$('hudMsg').textContent=t; },
+  showHow(){
+    const L=this.current; if(!L||!L.how) return;
+    this.$('howTitle').textContent=L.title;
+    this.$('howBody').innerHTML=L.how.map((t,i)=>`<div class="how-step"><b>${i+1}</b><span>${t}</span></div>`).join('');
+    this.$('howScrim').hidden=false;
+  },
 
   /* ---------- finish / up-next ---------- */
   showFinish(pct, stars, streak){
